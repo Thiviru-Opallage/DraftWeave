@@ -4,12 +4,13 @@ import { Server as Hocuspocus } from '@hocuspocus/server'
 import { DatabaseSync } from 'node:sqlite'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
 import * as Y from 'yjs'
 
 const port = Number(process.env.PORT || 3000)
 const wsPort = Number(process.env.WS_PORT || 1234)
-const dbPath = process.env.DATABASE_PATH || 'data/draftweave.sqlite'
-mkdirSync('data', { recursive: true })
+const dbPath = process.env.DATABASE_PATH || 'data/workspace.sqlite'
+mkdirSync(dirname(dbPath), { recursive: true })
 const db = new DatabaseSync(dbPath)
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL);

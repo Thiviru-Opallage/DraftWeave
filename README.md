@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Use the account switch on the document list to open separate browser profiles as Alex and Sam. The HTTP app runs on port 3000 and Hocuspocus on port 1234; set `PORT` and `WS_PORT` to change them. SQLite lives in `data/draftweave.sqlite` by default, or at `DATABASE_PATH`.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Use the account switch on the document list to open separate browser profiles as Alex and Sam. The HTTP app runs on port 3000 and Hocuspocus on port 1234; set `PORT` and `WS_PORT` to change them. SQLite lives in `data/workspace.sqlite` by default, or at `DATABASE_PATH`.
 
 ## Checks
 
