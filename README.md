@@ -1,19 +1,21 @@
 # DraftWeave
 
-A small, fictional design team's shared writing space. Alex and Sam can edit the same brief at once, see each other's carets, and recover from a dropped connection without losing either person's work.
+A collaborative editor for shared drafts. People create verified accounts, share documents with other registered members, edit together with live carets, and download Word or PDF copies.
 
-![DraftWeave editor](docs/editor-preview.png)
+![DraftWeave editor preview](docs/editor-preview.png)
 
 ## Run locally
 
-Requires Node.js 22 or newer. The app uses Node's built-in SQLite module.
+Requires Node.js 22 or newer. Install dependencies and start the HTTP and WebSocket servers:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Use the account switch on the document list to open separate browser profiles as Alex and Sam. The HTTP app runs on port 3000 and Hocuspocus on port 1234; set `PORT` and `WS_PORT` to change them. SQLite lives in `data/workspace.sqlite` by default, or at `DATABASE_PATH`.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Create two accounts in separate browser profiles. With no SMTP configured, the local sign-up screen displays a verification link. Create a document in one account, then use **Share** to add the other account's verified email. Both accounts can edit; the owner controls membership. **Export** downloads the current draft as `.docx` or `.pdf`.
+
+If ports 3000 or 1234 are in use, stop the existing DraftWeave process or set `PORT` and `WS_PORT`. Set `APP_ORIGIN` and `PUBLIC_WS_URL` to match those local ports. The default SQLite database is `data/workspace.sqlite`; `DATABASE_PATH` changes it.
 
 ## Checks
 
@@ -24,25 +26,26 @@ npm run test:e2e
 npm run build
 ```
 
-The Playwright suite uses separate browser contexts for Alex and Sam. It verifies concurrent edits in different parts of the brief, a controlled WebSocket interruption and catch-up, a fresh session loading saved content, server-side membership rejection, and keyboard toolbar operation. A manual server restart was also checked against the saved SQLite state.
+Playwright starts an isolated test server on ports 3100 and 1235 with a disposable database. It checks account verification, document sharing, concurrent edits, reconnect and catch-up, persisted content in a fresh session, unauthorized HTTP and WebSocket access, keyboard toolbar use, Word and PDF downloads, password reset, and logout.
 
-## How it works
+## Deploying
 
-- Next.js renders the document list and editor shell; Tiptap handles headings, bold, lists, and keyboard input.
-- Tiptap Collaboration binds to a Yjs document. StarterKit undo is disabled so collaboration has the only undo history.
-- Hocuspocus checks the signed demo session and membership in `onAuthenticate` **before** loading the Yjs document. A user without access cannot sync over the socket even if they bypass the UI.
-- SQLite keeps `documents` metadata and `memberships` apart from binary `y_states`. Hocuspocus stores the merged Yjs state. Carets and presence live only in awareness and are not saved.
-- The editor keeps its Yjs instance during a disconnect and changes status to **Reconnecting**. It returns to **Live** only after the provider syncs.
+Build with `npm run build`, then start with `npm start`. Set the variables in [`.env.example`](.env.example) as private deployment secrets. `APP_ORIGIN` must be the public HTTPS origin and `PUBLIC_WS_URL` the public WSS address. Route the WebSocket endpoint to `WS_PORT`, serve the HTTP app on `PORT`, and configure working SMTP delivery. Generate a random `SESSION_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Production startup rejects missing TLS URLs, mail settings, or a short placeholder secret.
 
-This is a local work sample. Account switching intentionally has no password, and the development signing secret is a fallback. Replace demo account selection with real authentication, configure `SESSION_SECRET`, and serve the WebSocket through TLS before exposing it publicly.
+This is a single-server deployment baseline. Use durable storage, regular SQLite backups including the write-ahead log, TLS, email delivery monitoring, and operational monitoring before accepting real user data. Multiple app instances require a shared database and a Hocuspocus scaling design. Existing local demo users have no passwords and cannot sign in; create new verified accounts. Existing demo documents remain in the local database but are not automatically assigned to new accounts.
 
-## Work sample assets
+The application hashes passwords with Argon2id, uses opaque HttpOnly session cookies and short-lived document-bound WebSocket credentials, checks membership on HTTP routes and the WebSocket server, and keeps awareness state ephemeral. Document metadata and Yjs updates are stored in separate SQLite tables. Password reset revokes sessions. StarterKit undo is disabled so Tiptap collaboration owns undo.
 
-- [Original editor mockup](docs/mockup.svg)
-- [Document list preview](docs/workspace-preview.png), [desktop editor](docs/editor-preview.png), and [mobile editor](docs/editor-mobile-preview.png)
-- [Short task brief: reconnect indicator](docs/TASK_BRIEF.md)
-- [Two-window demo](docs/demo/two-window-demo.webm)
-- [Reproducible Playwright tests](tests/collaboration.spec.ts)
-- [Demo recording script](scripts/record-demo.mjs)
+The `docx`, `pdfkit`, and Argon2 libraries have no per-export license fee. Hosting, a domain, storage, backups, TLS termination, and SMTP service may have charges.
 
-The seeded Northstar identity brief and all names and copy are fictional. V1 omits invitations, comments, history, and full offline editing.
+## Repository files
+
+Source, configuration, `package-lock.json`, tests, mockup, and [task brief](docs/TASK_BRIEF.md) belong in Git. Generated `next-env.d.ts`, `.next/`, `node_modules/`, local SQLite files, browser test results, and `.env.local` belong in `.gitignore`. Commit `.env.example` as documentation, never a real secret.
+
+- [Original mockup](docs/mockup.svg)
+- [Current editor preview](docs/editor-preview.png) and [two-window demo](docs/demo/two-window-demo.webm)
+- [Reconnect task brief](docs/TASK_BRIEF.md)
+- [Playwright suite](tests/collaboration.spec.ts)
+- [Two-window recording script](scripts/record-demo.mjs)
+
+The original document-list and mobile previews in `docs/` show the earlier fictional demo. The current app uses verified accounts and starts with an empty workspace.

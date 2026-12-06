@@ -4,10 +4,10 @@ Add a reconnect indicator to the DraftWeave editor. When its WebSocket connectio
 
 ## Acceptance checks
 
-1. Open the seeded brief as Alex and Sam in separate browser contexts.
-2. Confirm edits in different paragraphs appear in both sessions.
-3. Take Alex offline while Sam adds text; Alex sees **Reconnecting** with the current document still visible.
-4. Restore Alex's network; Alex sees **Live** and Sam's text.
-5. Open a fresh session and confirm both edits load from the server.
+1. Create and verify two accounts, then share a document between them.
+2. Open the document in separate browser contexts; confirm each person's edits appear in both.
+3. Interrupt one browser's WebSocket while the other adds text. The disconnected browser shows **Reconnecting** and retains its document.
+4. Restore the connection. The status returns to **Live** and the new text appears.
+5. Open a fresh authenticated session and confirm both edits load from the server.
 
-The corresponding reproducible check is `tests/collaboration.spec.ts`.
+The corresponding reproducible check is in [the Playwright suite](../tests/collaboration.spec.ts).

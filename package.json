@@ -12,12 +12,17 @@
   "dependencies": {
     "@hocuspocus/provider": "^3.4.1",
     "@hocuspocus/server": "^3.4.1",
+    "@next/env": "^16.5.0",
+    "@node-rs/argon2": "^2.2.2",
     "@tiptap/extension-collaboration": "^3.0.0",
     "@tiptap/extension-collaboration-caret": "^3.0.0",
     "@tiptap/react": "^3.0.0",
     "@tiptap/starter-kit": "^3.0.0",
+    "docx": "^9.16.2",
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
+    "nodemailer": "^10.6.3",
+    "pdfkit": "^0.21.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "y-prosemirror": "^1.3.7",
@@ -26,6 +31,8 @@
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.0.0"

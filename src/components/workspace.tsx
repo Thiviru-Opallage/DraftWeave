@@ -1,9 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, FilePlus2, FileText, Layers2, Plus, Search } from 'lucide-react'
+import { ArrowRight, FilePlus2, FileText, Layers2, LogOut, Plus, Search } from 'lucide-react'
 
-type User = { id: string; name: string; color: string }
+type User = { id: string; name: string; email: string; color: string }
 type Document = { id: string; title: string; updated_at: string }
 
 export default function Workspace() {
@@ -14,17 +14,19 @@ export default function Workspace() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   async function load() {
-    const session = await fetch('/api/session').then(r => r.json())
+    const response = await fetch('/api/session')
+    if (response.status === 401) { window.location.replace('/auth'); return }
+    if (!response.ok) throw new Error('Could not load session')
+    const session = await response.json()
     setUser(session.user)
     const list = await fetch('/api/documents').then(r => r.json())
     setDocuments(list.documents || [])
     setLoading(false)
   }
   useEffect(() => { load().catch(() => { setError('Could not load your documents'); setLoading(false) }) }, [])
-  async function switchUser(id: string) {
-    setLoading(true)
-    await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: id }) })
-    await load()
+  async function signOut() {
+    await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    window.location.replace('/auth')
   }
   async function createDocument() {
     setCreating(true)
@@ -39,12 +41,10 @@ export default function Workspace() {
     <aside className="sidebar">
       <Link href="/" className="brand"><span className="brand-mark"><Layers2 size={20} strokeWidth={1.8} /></span><span>DraftWeave</span></Link>
       <div className="sidebar-group"><p className="side-label">Workspace</p><div className="side-active"><FileText size={18} /> Documents</div></div>
-      <div className="sidebar-bottom"><span className="demo-label">Demo account</span><div className="account-switch" role="group" aria-label="Demo account">
-        {(['alex','sam'] as const).map(id => <button key={id} type="button" className={user?.id === id ? 'account-option selected' : 'account-option'} onClick={() => switchUser(id)} aria-pressed={user?.id === id}>{id === 'alex' ? 'Alex' : 'Sam'}</button>)}
-      </div><p className="demo-note">Switch accounts to preview individual access</p></div>
+      <div className="sidebar-bottom"><span className="signed-in-name">{user?.name}</span><span className="signed-in-email">{user?.email}</span><button type="button" className="signout-button" onClick={signOut}><LogOut size={16}/> Sign out</button></div>
     </aside>
     <main className="workspace-main">
-      <header className="workspace-header"><span className="breadcrumb">Workspace <span>/</span> Documents</span><span className="header-user"><span className="avatar small" style={{ background: user?.color }}>{user?.name?.[0] || 'A'}</span>{user?.name || 'Alex Morgan'}</span></header>
+      <header className="workspace-header"><span className="breadcrumb">Workspace <span>/</span> Documents</span><span className="header-user"><span className="avatar small" style={{ background: user?.color }}>{user?.name?.[0] || 'U'}</span>{user?.name || 'Account'}</span></header>
       <div className="workspace-content">
         <div className="page-heading"><div><h1>Documents</h1><p>Shared drafts for the work in progress</p></div><button type="button" className="primary-button" onClick={createDocument} disabled={creating}><Plus size={18} /> New document</button></div>
         <div className="section-head"><h2>Your documents</h2><span>{documents.length} {documents.length === 1 ? 'document' : 'documents'}</span></div>

@@ -9,16 +9,16 @@ web
 Next.js, React, TypeScript, Tiptap, Yjs, Hocuspocus, SQLite, Playwright (specified by the project brief).
 
 ## Users
-A fictional two-person design team, Alex and Sam, jointly editing a design brief in separate browser sessions.
+Small teams jointly editing a document in separate browser sessions. Alex and Sam are fictional test participants.
 
 ## Product Purpose
 Keep concurrent edits to one shared document visible and durable through reconnects and restarts.
 
 ## Operating Context
-The demo starts with two accounts and one shared design brief. People create and open documents from a list, format text, and see who is present and where they are editing.
+People create and verify accounts, create documents, share with other registered members, format text, export Word or PDF copies, and see who is present and where they are editing.
 
 ## Capabilities and Constraints
-V1 includes a document list, editor, formatting toolbar, presence, connection state, server-side document access checks, and SQLite persistence. Invitations, comments, history, and full offline editing are out of scope. Account switching is a local demo affordance, not production authentication.
+V1 includes a document list, editor, formatting toolbar, presence, connection state, email/password authentication, server-side document access checks, Word/PDF exports, and SQLite persistence. Invitations to unregistered users, comments, history, and full offline editing are out of scope.
 
 ## Brand Commitments
 The name is DraftWeave. All content and mockups are original and fictional.
